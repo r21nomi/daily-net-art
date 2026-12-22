@@ -1,0 +1,44 @@
+# daily net.art（daily-net-art）
+
+遊び心のあるウェブアート作品を、毎日1つずつ紹介するサイト。Next.js + Neon（Postgres）で作り、Vercel で公開する。
+
+## ローカルで動かす
+
+Node.js 22 以上と Postgres（Neon の開発用ブランチか、ローカルの Postgres）が必要。
+
+```bash
+npm install
+cp .env.example .env.local   # 値を入れる
+npm run db:migrate           # テーブルを作る
+npm run db:seed              # 作品134件を入れる（空のDBのときだけ動く）
+npm run dev
+```
+
+`.env.local` に本番DBの接続文字列を入れると、ローカルの管理画面での変更も本番に反映される。試すときは Neon の開発用ブランチを使う。
+
+管理画面は `/admin`。パスワードは `ADMIN_PASSWORD` の値。
+
+## Vercel に公開する
+
+公開先は https://daily-net-art.vercel.app （Vercel の `r21nomi` チーム、DB は `daily-web-art-db`、シンガポール）。
+旧URL（daily-web-art.vercel.app）は新しいURLへ転送される。
+更新は `vercel --prod` で行う。Git とは連携していない。以下は最初から作り直すときの手順。
+
+1. `vercel link` でプロジェクトを作る（または GitHub リポジトリを Vercel に読み込む）
+2. Vercel の Storage から Neon を追加する。`DATABASE_URL` と `DATABASE_URL_UNPOOLED` が自動で入る
+3. `ADMIN_PASSWORD` と `SESSION_SECRET` を Vercel の環境変数に登録する
+4. 本番の接続文字列を使って `npm run db:migrate` と `npm run db:seed` を1回ずつ実行する
+5. `vercel --prod`
+
+マイグレーションはビルド時には動かない。スキーマを変えたら、デプロイの前に `npm run db:migrate` を実行する。
+
+## テスト
+
+```bash
+npm run lint
+npm run typecheck
+npm test
+E2E_DATABASE_URL=postgres://... npm run test:e2e
+```
+
+E2E はデータを書き換えるので、`E2E_DATABASE_URL` には空の使い捨てDBを指定する。Google Chrome が必要。

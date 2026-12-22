@@ -1,0 +1,65 @@
+# daily net.art（daily-net-art）
+
+遊び心があり、Webの特性を活かしたアート作品（Rafaël Rozendaal 的なもの）を、毎日1つずつ紹介するページ。
+Art Blocks や fxhash 的なジェネラティブアートは対象外。雰囲気の参考は Are.na、Tumblr、vvv.so。
+この先は「絵画のように飾っておけるWebサイトのコレクションサイト」に育てる予定。
+
+Next.js 16（App Router）+ Drizzle + Neon Postgres。公開先は Vercel（https://daily-net-art.vercel.app ）。セットアップと公開の手順は README.md を参照。
+
+## 構成
+
+- `src/app/(site)` … 公開ページ。`/`＝今日、`/d/YYYY-MM-DD`＝その日、`/w/ID`＝作品。`/random` は `src/app/random`
+- `src/app/admin` … 管理画面。作品・出典の追加/編集/削除と、日付を指定した表示予定
+- `src/db` … スキーマとクエリ。関数は `db` を引数で受け取る（テストでは PGlite を渡す）
+- `src/lib` … 日付、認証、入力チェックなど
+- `drizzle/` … マイグレーション。`src/db/schema.ts` を変えたら `npm run db:generate` で作る
+
+## 日替わりのしくみ
+
+- 日付は日本時間。初日は `START_DATE`（2026-12-22、作品は Silk）
+- その日が最初に表示されたとき、公開中の作品から「最後に表示した日が最も古いもの（未表示が最優先）」を選び、`daily_picks` に保存する。一度決まった日は、作品を増やしても変わらない
+- 作品を非公開にすると、今日以降の予定からは外れて選び直される。過去の日の記録は残るが、リンクは出ない
+- 作品を削除すると、過去の日は「作品なし」になる。別の作品には置き換わらない
+- 追加から14日以内の作品には「新着」が付く
+
+## 認証
+
+- 管理者は1人。`ADMIN_PASSWORD` でログインし、署名付き Cookie（7日間）で管理する。パスワードを変えると全セッションが切れる。ログアウトはそのブラウザの Cookie を消すだけ
+- 管理画面のページと Server Action は、必ず先頭で `requireAdmin()` を呼ぶ
+- ログインは同じIP（IPv6 は /64 単位）から15分に5回まで
+
+## 旧版（claude.ai のアーティファクト）
+
+- https://claude.ai/artifact/5paz9beemCX84ma85EjHsY （slug: `270974bd-fe38-472c-b6ef-e517e3dcc4d3`、オーナーのみ閲覧可）
+- 新版には連動しない
+
+## 既知の課題
+
+- neal.fun の4件はボット対策の画面が出るため、自動では表示を確認できない（人がブラウザで見る）
+- Tiny Awards の作品の多くは説明文が空
+- カード内のタイトルと右側の見出しで、作品名が重複して表示される
+
+## 初期データ（`src/db/seed-data.json`）の方針
+
+- 実際にブラウザで開いて、作品が見られると確認できたものだけを入れる。見られなくなったものは削除する
+- 1人の作家は4件まで（テストで確認している）。Rozendaal に偏らないようにする
+- 出典は、実際に作品を選んだものだけを `src/db/seed.ts` の `SEED_SOURCES` に足す
+
+## 改善アイデア
+
+- リンク切れの定期チェック
+- 作品ごとの説明文、作者、年の補完
+- 毎日の新着追加（下記のソースを巡回して1件選び、登録する定期タスク）
+- 「飾る」ための常時表示版。iframe で全画面表示し、日替わりで切り替える
+
+## 作品を探すソース
+
+- 小さく詩的なWeb: Tiny Awards（tinyawards.net）、Gossip's Web、Internet Phone Book、The HTML Review / Game Poems、HTML Energy、Neocities、Hotline Webring、XXIIVV webring、Are.na のチャンネル
+- **Web Curios（webcurios.co.uk）を優先して見る**。毎週の記事の「Misc」の2節で、面白いサイトを1号に40件前後紹介している。記事そのものではなく、紹介されているサイトを作品として登録する
+  - `https://webcurios.co.uk/feed/` に直近10号の全文が入っている。2026-09-25 号から 2026-12-11 号までは確認済み（次号は2027年1月15日ごろの予定）
+  - ツール、記事、写真賞、ゲームの移植、データ可視化も多いので、作品として成り立つものだけを選ぶ
+- ニュースレター・投稿型メディア: Naive Weekly、Kottke.org、Waxy.org Links、MetaFilter、r/InternetIsBeautiful、Hacker News の Show HN
+- 発見系サービス: The Useless Web、Cloudhiker、Wiby、Marginalia、Kagi Small Web
+- 機関・アーカイブ: Rhizome Net Art Anthology / ArtBase、Whitney Artport（Sunrise/Sunset）、arebyte On Screen、The Wrong Biennale、Monoskop の Netart ページ
+- 作家: Rozendaal（newrafael.com/websites/）、JODI、Olia Lialina、Jan Robert Leegte、Constant Dullaart、Evan Roth、Lynn Fisher、Neal Agarwal、Laurel Schwulst、Elliott Cost、Studio Moniker、Pippin Barr、エキソニモ / IDPW、谷口暁彦
+- 注意: Glitch（glitch.me）は2025年7月にホスティングを終了しているため、そこにあった作品はWayback Machineで探す
