@@ -1,14 +1,22 @@
 import { and, asc, desc, eq, getTableColumns, gte, ne, sql } from "drizzle-orm";
 import type { WorkInput } from "@/lib/validation";
-import { dailyPicks, sources, works, type Work } from "./schema";
+import { dailyPicks, sources, thumbnails, works, type ThumbnailOrigin, type Work } from "./schema";
 import type { Db } from "./types";
 
-export type WorkWithSource = Work & { sourceName: string | null };
+/** `thumbnailAt` is when the image last changed; both thumbnail fields are null while there is none. */
+export type WorkWithSource = Work & { sourceName: string | null; thumbnailAt: Date | null; thumbnailOrigin: ThumbnailOrigin | null };
 
-const columns = { ...getTableColumns(works), sourceName: sources.name };
+/** What a work row is joined with. Needs left joins on `sources` and `thumbnails`. */
+export const workExtras = { sourceName: sources.name, thumbnailAt: thumbnails.updatedAt, thumbnailOrigin: thumbnails.origin };
+
+const columns = { ...getTableColumns(works), ...workExtras };
 
 const selectWorks = (db: Db) =>
-  db.select(columns).from(works).leftJoin(sources, eq(works.sourceId, sources.id));
+  db
+    .select(columns)
+    .from(works)
+    .leftJoin(sources, eq(works.sourceId, sources.id))
+    .leftJoin(thumbnails, eq(thumbnails.workId, works.id));
 
 export function listPublishedWorks(db: Db): Promise<WorkWithSource[]> {
   return selectWorks(db).where(eq(works.published, true)).orderBy(asc(works.id));

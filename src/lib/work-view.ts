@@ -29,6 +29,11 @@ export function cardArt(url: string, title: string): { background: string; shape
   };
 }
 
+/** Null while the work has no image; the caller then draws `cardArt` instead. */
+export function thumbnailUrl({ id, thumbnailAt }: { id: number; thumbnailAt: Date | null }): string | null {
+  return thumbnailAt ? `/thumb/${id}?v=${thumbnailAt.getTime()}` : null;
+}
+
 export const displayUrl = (url: string) => url.replace(/^https?:\/\//, "").replace(/\/$/, "");
 
 /** Lets long domain names wrap at the dots. */

@@ -1,6 +1,15 @@
-import { boolean, date, index, integer, pgEnum, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { boolean, customType, date, index, integer, pgEnum, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import type { ImageType } from "../lib/thumbnail/image";
 
 export const workKind = pgEnum("work_kind", ["look", "touch", "many"]);
+
+export const thumbnailOrigin = pgEnum("thumbnail_origin", ["capture", "upload"]);
+
+/** node-postgres returns a Buffer and PGlite a Uint8Array; both are read as a Uint8Array. */
+const bytea = customType<{ data: Uint8Array; driverData: Uint8Array }>({
+  dataType: () => "bytea",
+  toDriver: (value) => Buffer.from(value),
+});
 
 export const sources = pgTable("sources", {
   id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
@@ -22,6 +31,19 @@ export const works = pgTable("works", {
   /** Admin-only memo, never shown on the public site. */
   note: text("note").notNull().default(""),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/**
+ * The picture shown for a work: a screen capture, or an image the admin uploaded instead.
+ * Kept out of `works` so that listing works never loads the image data.
+ */
+export const thumbnails = pgTable("thumbnails", {
+  workId: integer("work_id").primaryKey().references(() => works.id, { onDelete: "cascade" }),
+  data: bytea("data").notNull(),
+  contentType: text("content_type").$type<ImageType>().notNull(),
+  origin: thumbnailOrigin("origin").notNull(),
+  /** Also the version in the image URL, so a new image is never served from a cache. */
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -48,3 +70,4 @@ export const loginAttempts = pgTable(
 
 export type Source = typeof sources.$inferSelect;
 export type Work = typeof works.$inferSelect;
+export type ThumbnailOrigin = (typeof thumbnailOrigin.enumValues)[number];

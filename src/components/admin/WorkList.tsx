@@ -1,19 +1,32 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import type { WorkWithSource } from "@/db/works";
 import { KIND_LABELS } from "@/lib/kinds";
+import { thumbnailUrl } from "@/lib/work-view";
 
 const FILTERS = {
   all: { label: "すべて", test: () => true },
   published: { label: "公開中", test: (w: WorkWithSource) => w.published },
   hidden: { label: "非公開", test: (w: WorkWithSource) => !w.published },
   undescribed: { label: "説明なし", test: (w: WorkWithSource) => w.description === "" },
+  unpictured: { label: "サムネイルなし", test: (w: WorkWithSource) => w.thumbnailAt === null },
+  uploaded: { label: "画像を変更済み", test: (w: WorkWithSource) => w.thumbnailOrigin === "upload" },
 } as const;
 
 type FilterKey = keyof typeof FILTERS;
 const isFilterKey = (value: string): value is FilterKey => value in FILTERS;
+
+function RowThumbnail({ work }: { work: WorkWithSource }) {
+  const src = thumbnailUrl(work);
+  return (
+    <span className="row-thumb">
+      {src && <Image src={src} alt="" width={96} height={60} loading="lazy" unoptimized />}
+    </span>
+  );
+}
 
 export function WorkList({ works }: { works: WorkWithSource[] }) {
   const [query, setQuery] = useState("");
@@ -34,6 +47,7 @@ export function WorkList({ works }: { works: WorkWithSource[] }) {
       <ul className="rows">
         {shown.map((w) => (
           <li key={w.id}>
+            <RowThumbnail work={w} />
             <span className="main">
               <b>{w.title}</b>
               {!w.published && <span className="state">非公開</span>}

@@ -1,8 +1,8 @@
 import { and, asc, between, eq, getTableColumns, gte, sql } from "drizzle-orm";
 import { addDays, dateRange, START_DATE } from "@/lib/dates";
-import { dailyPicks, sources, works } from "./schema";
+import { dailyPicks, sources, thumbnails, works } from "./schema";
 import type { Db } from "./types";
-import type { WorkWithSource } from "./works";
+import { workExtras, type WorkWithSource } from "./works";
 
 export type DailyWork = { date: string; work: WorkWithSource };
 type Pick = { date: string; work: WorkWithSource | null };
@@ -12,13 +12,14 @@ const ASSIGN_LOCK = 20261222;
 
 async function findPicks(db: Db, from: string, to: string): Promise<Pick[]> {
   const rows = await db
-    .select({ date: dailyPicks.date, work: getTableColumns(works), sourceName: sources.name })
+    .select({ date: dailyPicks.date, work: getTableColumns(works), ...workExtras })
     .from(dailyPicks)
     .leftJoin(works, eq(dailyPicks.workId, works.id))
     .leftJoin(sources, eq(works.sourceId, sources.id))
+    .leftJoin(thumbnails, eq(thumbnails.workId, works.id))
     .where(between(dailyPicks.date, from, to))
     .orderBy(asc(dailyPicks.date));
-  return rows.map(({ date, work, sourceName }) => ({ date, work: work && { ...work, sourceName } }));
+  return rows.map(({ date, work, ...extras }) => ({ date, work: work && { ...work, ...extras } }));
 }
 
 /**
