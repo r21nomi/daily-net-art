@@ -31,6 +31,20 @@ npm run dev
 - 撮影用のブラウザは、公開されたアドレスにしか接続できない（手元のネットワークやサーバー内部の画面が写るのを防ぐため）
 - 非公開で、まだ一度も表示していない作品の画像は、管理者にしか見えない
 
+## 作品の候補を下書きで追加する
+
+`npm run drafts` は、見つけた作品を**非公開の下書き**として登録するスクリプト。公開は、管理画面で内容を見てから手で行う。
+
+```bash
+npm run drafts -- list               # 登録済みの作品の一覧（重複の確認用）
+npm run drafts -- preview URL URL…   # 画面キャプチャーを .drafts/previews に撮る（DBは変えない）
+npm run drafts -- add FILE.json      # 下書きとして登録し、サムネイルを撮る
+```
+
+- 1回に10件まで。登録済みのURLと、すでに4件ある作家の作品は飛ばす。入力の形は `src/lib/drafts.ts` を参照
+- 接続先は `.env.local` のDB
+- 毎週土曜の朝に、Claude アプリの定期タスク `weekly-net-art-drafts` がこれを使って候補を登録する。タスクは手元の Mac で動き、確認済みの号などの履歴は `.drafts/history.md`（Git の対象外）に残す
+
 ## Vercel に公開する
 
 公開先は https://daily-net-art.vercel.app （Vercel の `r21nomi` チーム、DB は `daily-web-art-db`、シンガポール）。

@@ -63,14 +63,19 @@ Next.js 16（App Router）+ Drizzle + Neon Postgres。公開先は Vercel（http
 
 - リンク切れの定期チェック
 - 作品ごとの説明文、作者、年の補完
-- 毎日の新着追加（下記のソースを巡回して1件選び、登録する定期タスク）
 - 「飾る」ための常時表示版。iframe で全画面表示し、日替わりで切り替える
+
+## 新着の追加（週1回の定期タスク）
+
+- Claude アプリの定期タスク `weekly-net-art-drafts`（毎週土曜の朝、手元の Mac で動く）が、下記のソースから候補を探し、非公開の下書きとして登録する。公開するかどうかは管理者が決める
+- 登録は必ず `npm run drafts -- add`（`scripts/drafts.ts`）で行う。このスクリプトは公開の状態では登録できない。この制限を外さない
+- 履歴（確認済みの号、見送ったサイト）は `.drafts/history.md`。Git には入れない
 
 ## 作品を探すソース
 
 - 小さく詩的なWeb: Tiny Awards（tinyawards.net）、Gossip's Web、Internet Phone Book、The HTML Review / Game Poems、HTML Energy、Neocities、Hotline Webring、XXIIVV webring、Are.na のチャンネル
 - **Web Curios（webcurios.co.uk）を優先して見る**。毎週の記事の「Misc」の2節で、面白いサイトを1号に40件前後紹介している。記事そのものではなく、紹介されているサイトを作品として登録する
-  - `https://webcurios.co.uk/feed/` に直近10号の全文が入っている。2026-09-25 号から 2026-12-11 号までは確認済み（次号は2027年1月15日ごろの予定）
+  - `https://webcurios.co.uk/feed/` に直近10号の全文が入っている。確認済みの号は `.drafts/history.md` に記録する
   - ツール、記事、写真賞、ゲームの移植、データ可視化も多いので、作品として成り立つものだけを選ぶ
 - ニュースレター・投稿型メディア: Naive Weekly、Kottke.org、Waxy.org Links、MetaFilter、r/InternetIsBeautiful、Hacker News の Show HN
 - 発見系サービス: The Useless Web、Cloudhiker、Wiby、Marginalia、Kagi Small Web
