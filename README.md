@@ -35,7 +35,8 @@ npm run dev
 
 公開先は https://daily-net-art.vercel.app （Vercel の `r21nomi` チーム、DB は `daily-web-art-db`、シンガポール）。
 旧URL（daily-web-art.vercel.app）は新しいURLへ転送される。
-更新は `vercel --prod` で行う。Git とは連携していない。以下は最初から作り直すときの手順。
+GitHub のリポジトリ（`r21nomi/daily-net-art`）と連携していて、`main` にマージすると本番に自動でデプロイされる。プルリクエストにはプレビューのデプロイが作られる。
+手元から直接デプロイするときは `vercel --prod`。以下は最初から作り直すときの手順。
 
 1. `vercel link` でプロジェクトを作る（または GitHub リポジトリを Vercel に読み込む）
 2. Vercel の Storage から Neon を追加する。`DATABASE_URL` と `DATABASE_URL_UNPOOLED` が自動で入る
@@ -43,7 +44,7 @@ npm run dev
 4. 本番の接続文字列を使って `npm run db:migrate`、`npm run db:seed`、`npm run capture` を1回ずつ実行する
 5. `vercel --prod`
 
-マイグレーションはビルド時には動かない。スキーマを変えたら、デプロイの前に `npm run db:migrate` を実行する。
+マイグレーションはビルド時には動かない。スキーマを変えたら、`main` へのマージ（＝本番へのデプロイ）の前に `npm run db:migrate` を実行する。
 
 ## テスト
 
