@@ -1,8 +1,9 @@
+import Image from "next/image";
 import type { ReactNode } from "react";
 import type { WorkWithSource } from "@/db/works";
 import { formatLong } from "@/lib/dates";
 import { KIND_LABELS } from "@/lib/kinds";
-import { breakable, cardArt, displayUrl, isNew } from "@/lib/work-view";
+import { breakable, cardArt, displayUrl, isNew, thumbnailUrl } from "@/lib/work-view";
 
 type Props = { work: WorkWithSource; day: string | null; today: string };
 
@@ -17,16 +18,29 @@ function when(day: string | null, today: string): string {
   return `${day === today ? "今日の作品 · " : ""}${formatLong(day)}`;
 }
 
-export function Hero({ work, day, today }: Props) {
+/** Drawn while a work has no image yet: colours and shapes made from its url and title. */
+function GeneratedArt({ work }: { work: WorkWithSource }) {
   const art = cardArt(work.url, work.title);
+  return (
+    <>
+      <span className="stage-fill" style={{ background: art.background }} />
+      {art.shapes.map((shape) => <span key={shape.top + shape.left} className="shape" style={shape} />)}
+      <span className="stage-title">{breakable(work.title)}</span>
+    </>
+  );
+}
+
+export function Hero({ work, day, today }: Props) {
+  const thumbnail = thumbnailUrl(work);
   return (
     <section className="hero">
       <div className="wrap">
         <Card work={work}>
           <div className="bar"><i /><i /><i /><span className="url dot">{displayUrl(work.url)}</span></div>
-          <div className="stage" style={{ background: art.background }}>
-            {art.shapes.map((shape) => <span key={shape.top + shape.left} className="shape" style={shape} />)}
-            <span className="stage-title">{breakable(work.title)}</span>
+          <div className="stage">
+            {thumbnail
+              ? <Image className="shot" src={thumbnail} alt={`${work.title}の画面`} fill sizes="(max-width: 860px) 100vw, 720px" preload unoptimized />
+              : <GeneratedArt work={work} />}
             <svg className="cursor" viewBox="0 0 24 34" aria-hidden="true">
               <path d="M2 2v26l7-7 5 11 5-2-5-11h10z" fill="#fff" stroke="#111" strokeWidth="2.2" strokeLinejoin="round" />
             </svg>

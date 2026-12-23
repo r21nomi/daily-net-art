@@ -23,7 +23,7 @@ test("random moves to another work", async ({ page }) => {
 });
 
 test("future, invalid and too early days do not exist", async ({ page }) => {
-  for (const path of ["/d/2999-01-01", "/d/2026-02-30", "/d/2020-01-01", "/w/abc", "/w/999999"]) {
+  for (const path of ["/d/2999-01-01", "/d/2026-02-30", "/d/2020-01-01", "/w/abc", "/w/999999", "/thumb/abc", "/thumb/999999"]) {
     expect((await page.goto(path))?.status(), path).toBe(404);
   }
 });

@@ -11,12 +11,25 @@ npm install
 cp .env.example .env.local   # 値を入れる
 npm run db:migrate           # テーブルを作る
 npm run db:seed              # 作品134件を入れる（空のDBのときだけ動く）
+npm run capture              # サムネイルがない作品の画面キャプチャーを撮る（Google Chrome が必要）
 npm run dev
 ```
 
 `.env.local` に本番DBの接続文字列を入れると、ローカルの管理画面での変更も本番に反映される。試すときは Neon の開発用ブランチを使う。
 
 管理画面は `/admin`。パスワードは `ADMIN_PASSWORD` の値。
+
+## サムネイル
+
+作品のサムネイルは、サイトの画面キャプチャー（1280×800 の JPEG）。画像は Postgres の `thumbnails` テーブルに入り、`/thumb/作品ID` で配信する。
+
+- 管理画面で作品を追加したとき、URL を変えたときに、自動で撮る。保存の後ろで動くので、表示されるまで少し時間がかかる
+- 作品の編集画面の「サムネイル」で、撮り直しと、任意の画像（PNG・JPEG・WebP・GIF、2MBまで。大きい画像はブラウザで縮小してから送る）への変更ができる
+- `npm run capture` は、サムネイルがない作品をまとめて撮る。`npm run capture -- --retake` は、自動で撮ったものも撮り直す。どちらも、アップロードした画像は置き換えない
+- ボット対策の画面や同意バナーが写った作品は、編集画面から画像をアップロードして差し替える
+- キャプチャーには、手元では Google Chrome、Vercel 上では `@sparticuz/chromium` を使う
+- 撮影用のブラウザは、公開されたアドレスにしか接続できない（手元のネットワークやサーバー内部の画面が写るのを防ぐため）
+- 非公開で、まだ一度も表示していない作品の画像は、管理者にしか見えない
 
 ## Vercel に公開する
 
@@ -27,7 +40,7 @@ npm run dev
 1. `vercel link` でプロジェクトを作る（または GitHub リポジトリを Vercel に読み込む）
 2. Vercel の Storage から Neon を追加する。`DATABASE_URL` と `DATABASE_URL_UNPOOLED` が自動で入る
 3. `ADMIN_PASSWORD` と `SESSION_SECRET` を Vercel の環境変数に登録する
-4. 本番の接続文字列を使って `npm run db:migrate` と `npm run db:seed` を1回ずつ実行する
+4. 本番の接続文字列を使って `npm run db:migrate`、`npm run db:seed`、`npm run capture` を1回ずつ実行する
 5. `vercel --prod`
 
 マイグレーションはビルド時には動かない。スキーマを変えたら、デプロイの前に `npm run db:migrate` を実行する。

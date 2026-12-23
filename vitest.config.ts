@@ -9,6 +9,6 @@ export default defineConfig({
   },
   test: {
     include: ["tests/**/*.test.ts"],
-    coverage: { include: ["src/lib/**", "src/db/**"], exclude: ["src/db/client.ts"], thresholds: { lines: 80 } },
+    coverage: { include: ["src/lib/**", "src/db/**"], exclude: ["src/db/client.ts", "src/lib/thumbnail/browser.ts"], thresholds: { lines: 80 } },
   },
 });
